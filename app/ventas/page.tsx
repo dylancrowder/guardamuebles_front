@@ -7,6 +7,7 @@ import { apiClient } from "@/lib/api-client"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
@@ -71,9 +72,12 @@ export default function VentasPage() {
   const [trips, setTrips] = useState<Trip[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
+  const [isDeletingTrip, setIsDeletingTrip] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingTripId, setEditingTripId] = useState<string | null>(null)
+  const [tripToDelete, setTripToDelete] = useState<Trip | null>(null)
+  const [deleteTripError, setDeleteTripError] = useState<string | null>(null)
   const [form, setForm] = useState({
     whatsapp: "",
     origin: "",
@@ -139,6 +143,20 @@ export default function VentasPage() {
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
   }
 
+  function shareTrip(trip: Trip) {
+    const message = [
+      "Turno de mudanza",
+      `Fecha: ${formatLongDate(trip.date)}`,
+      `Hora: ${trip.time}`,
+      `Origen: ${trip.origin}`,
+      `Destino: ${trip.destination}`,
+      `WhatsApp: ${trip.whatsapp}`,
+      ...(trip.description ? [`Detalles: ${trip.description}`] : []),
+    ].join("\n")
+
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
+  }
+
   function openNewTrip() {
     setEditingTripId(null)
     setForm({
@@ -186,13 +204,19 @@ export default function VentasPage() {
     setIsSaving(false)
   }
 
-  async function deleteTrip(tripId: string) {
-    setError(null)
-    const response = await apiClient.delete(`${TRIPS_ENDPOINT}/${tripId}`)
+  async function confirmDeleteTrip() {
+    if (!tripToDelete || isDeletingTrip) return
+
+    setIsDeletingTrip(true)
+    setDeleteTripError(null)
+    const response = await apiClient.delete(`${TRIPS_ENDPOINT}/${tripToDelete.id}`)
+    setIsDeletingTrip(false)
+
     if (response.error) {
-      setError(response.error)
+      setDeleteTripError(response.error)
     } else {
-      setTrips((currentTrips) => currentTrips.filter((trip) => trip.id !== tripId))
+      setTrips((currentTrips) => currentTrips.filter((trip) => trip.id !== tripToDelete.id))
+      setTripToDelete(null)
     }
   }
 
@@ -327,10 +351,13 @@ return (
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <p className="text-lg font-semibold text-white">{trip.time}</p>
                       <div className="flex items-center gap-1">
+                        <Button variant="ghost" size="icon" onClick={() => shareTrip(trip)} aria-label="Compartir mudanza por WhatsApp" title="Compartir por WhatsApp" className="h-8 w-8 text-gray-400 hover:text-green-400">
+                          <Share2 className="h-4 w-4" />
+                        </Button>
                         <Button variant="ghost" size="icon" onClick={() => openEditTrip(trip)} aria-label="Editar turno" className="h-8 w-8 text-gray-400 hover:text-blue-400">
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => deleteTrip(trip.id)} aria-label="Eliminar turno" className="h-8 w-8 text-gray-400 hover:text-red-400">
+                        <Button variant="ghost" size="icon" onClick={() => { setDeleteTripError(null); setTripToDelete(trip) }} aria-label="Eliminar turno" className="h-8 w-8 text-gray-400 hover:text-red-400">
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -398,6 +425,35 @@ return (
             </Card>
           </div>
         )}
+        <Dialog
+          open={tripToDelete !== null}
+          onOpenChange={(open) => {
+            if (!open && !isDeletingTrip) {
+              setTripToDelete(null)
+              setDeleteTripError(null)
+            }
+          }}
+        >
+          <DialogContent className="border-gray-700 bg-gray-900">
+            <DialogHeader>
+              <DialogTitle className="text-white">¿Eliminar esta mudanza?</DialogTitle>
+              <DialogDescription className="text-gray-400">
+                {tripToDelete
+                  ? `Se eliminará el turno de las ${tripToDelete.time}: ${tripToDelete.origin} → ${tripToDelete.destination}. Esta acción no se puede deshacer.`
+                  : ""}
+              </DialogDescription>
+            </DialogHeader>
+            {deleteTripError && <p role="alert" className="text-sm text-red-400">{deleteTripError}</p>}
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={isDeletingTrip} onClick={() => setTripToDelete(null)}>
+                Cancelar
+              </Button>
+              <Button type="button" variant="destructive" disabled={isDeletingTrip} onClick={confirmDeleteTrip}>
+                {isDeletingTrip ? "Eliminando..." : "Aceptar"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </AppShell>
   )

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { z } from "zod"
+import { Eye, EyeOff, TrendingUp, Wallet } from "lucide-react"
 import {
   ColumnDef,
   flexRender,
@@ -686,6 +687,8 @@ export default function CustomerPage() {
   const [deleteClientError, setDeleteClientError] = useState<string | null>(null)
   const [totalDebt, setTotalDebt] = useState<number | null>(null)
   const [debtError, setDebtError] = useState(false)
+  const [showMonthlyIncome, setShowMonthlyIncome] = useState(false)
+  const [showPendingDebt, setShowPendingDebt] = useState(false)
 
  
 
@@ -845,32 +848,69 @@ export default function CustomerPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <div className="mt-8 p-6 bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl border border-blue-500 shadow-lg">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-blue-100 mb-1">Ingresos mensuales totales</p>
-            <p className="text-3xl font-bold text-white">
-              ${totalAmount.toLocaleString()}
-            </p>
-          </div>
-          <div className="bg-white/20 rounded-lg p-3">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-              <line x1="12" y1="1" x2="12" y2="23"></line>
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-            </svg>
+      <section className="mt-8 grid gap-4 lg:grid-cols-2" aria-label="Resumen financiero">
+        <div className="rounded-xl border border-blue-500/20 bg-gradient-to-br from-blue-950/60 via-gray-900 to-gray-900 p-5 shadow-sm">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
+                <TrendingUp className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-medium text-gray-400">Ingresos mensuales totales</p>
+                <p className="mt-2 text-3xl font-semibold tracking-tight text-white">
+                  {showMonthlyIncome ? `$${totalAmount.toLocaleString("es-AR")}` : "••••••"}
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowMonthlyIncome((visible) => !visible)}
+              aria-label={showMonthlyIncome ? "Ocultar ingresos mensuales" : "Mostrar ingresos mensuales"}
+              aria-pressed={showMonthlyIncome}
+              title={showMonthlyIncome ? "Ocultar importe" : "Mostrar importe"}
+              className="text-gray-400 hover:text-white"
+            >
+              {showMonthlyIncome ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+            </Button>
           </div>
         </div>
-      </div>
-      <div className="mt-8 p-6 bg-gradient-to-r from-red-900 to-red-800 rounded-xl border border-red-700 shadow-lg">
-        <p className="text-sm font-medium text-red-100 mb-1">Total pendiente de cobro</p>
-        {debtError ? (
-          <p role="alert" className="text-sm text-red-100">No se pudo calcular el total pendiente. Intenta recargar la página.</p>
-        ) : totalDebt === null ? (
-          <p className="text-sm text-red-100">Calculando deuda...</p>
-        ) : (
-          <p className="text-3xl font-bold text-white">${totalDebt.toLocaleString()}</p>
-        )}
-      </div>
+
+        <div className="rounded-xl border border-amber-500/20 bg-gradient-to-br from-amber-950/40 via-gray-900 to-gray-900 p-5 shadow-sm">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
+                <Wallet className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-medium text-gray-400">Total pendiente de cobro</p>
+                {debtError ? (
+                  <p role="alert" className="mt-2 text-sm text-red-400">No se pudo calcular el total pendiente. Intenta recargar la página.</p>
+                ) : totalDebt === null ? (
+                  <p className="mt-2 text-sm text-gray-500">Calculando deuda...</p>
+                ) : (
+                  <p className="mt-2 text-3xl font-semibold tracking-tight text-white">
+                    {showPendingDebt ? `$${totalDebt.toLocaleString("es-AR")}` : "••••••"}
+                  </p>
+                )}
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowPendingDebt((visible) => !visible)}
+              aria-label={showPendingDebt ? "Ocultar total pendiente" : "Mostrar total pendiente"}
+              aria-pressed={showPendingDebt}
+              title={showPendingDebt ? "Ocultar importe" : "Mostrar importe"}
+              className="text-gray-400 hover:text-white"
+            >
+              {showPendingDebt ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+            </Button>
+          </div>
+        </div>
+      </section>
     </AppShell>
   )
 }
