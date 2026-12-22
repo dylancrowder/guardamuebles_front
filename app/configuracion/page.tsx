@@ -137,7 +137,7 @@ export default function ConfiguracionPage() {
               Respaldo completo
             </CardTitle>
             <CardDescription>
-              Descarga en un solo archivo JSON los clientes, sus pagos, los viajes y los movimientos financieros.
+              Descarga en un solo archivo JSON los cliente, sus pagos, los viajes y los movimientos financieros.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
