@@ -18,24 +18,29 @@ export default function LoginPage() {
     setLoading(true)
 
     const formData = new FormData(event.currentTarget)
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        username: formData.get("username"),
-        password: formData.get("password"),
-      }),
-    })
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: formData.get("username"),
+          password: formData.get("password"),
+        }),
+      })
 
-    setLoading(false)
+      if (!response.ok) {
+        const result = await response.json().catch(() => null)
+        setError(result?.error || "No se pudo iniciar sesión")
+        return
+      }
 
-    if (!response.ok) {
-      setError("Usuario o contraseña incorrectos")
-      return
+      router.push("/clientes")
+      router.refresh()
+    } catch {
+      setError("No se pudo conectar. Intenta nuevamente.")
+    } finally {
+      setLoading(false)
     }
-
-    router.push("/clientes")
-    router.refresh()
   }
 
   return (
