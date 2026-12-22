@@ -2,7 +2,8 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { DatabaseBackup, Users, Wallet } from "lucide-react"
+import { DatabaseBackup, LogOut, Users, Wallet } from "lucide-react"
+import { useRouter } from "next/navigation"
 import {
   Sidebar,
   SidebarContent,
@@ -25,6 +26,13 @@ const navItems = [
 
 export function AppSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" })
+    router.push("/login")
+    router.refresh()
+  }
 
   return (
     <Sidebar>
@@ -55,6 +63,16 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <div className="p-2">
+        <button
+          type="button"
+          onClick={logout}
+          className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent"
+        >
+          <LogOut className="size-4" />
+          Cerrar sesión
+        </button>
+      </div>
       <SidebarRail />
     </Sidebar>
   )
